@@ -1,0 +1,694 @@
+:root {
+  --ink: #14213d;
+  --muted: #56647a;
+  --bg: #e9eef4;
+  --card: #ffffff;
+  --line: #cfd8e3;
+  --apple-bar: #9aa8ba;
+  --deal: #1f6feb;
+  --sticker: #ffd23f;
+  --sticker-ink: #1a1400;
+  --display: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.7;
+  font-feature-settings: "palt";
+}
+
+a:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 3px;
+}
+
+/* ---- PR表記（ひと目で分かる位置・本文と同じ大きさの文字） ---- */
+.pr-bar {
+  background: var(--ink);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.pr-bar p {
+  margin: 0 auto;
+  max-width: 40rem;
+}
+.pr-bar a {
+  margin-left: 0.5em;
+  color: #fff;
+  font-size: 0.9rem;
+}
+.pr-bar a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---- ヒーロー ---- */
+.hero {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.1rem 1rem;
+}
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--deal);
+  letter-spacing: 0.04em;
+}
+.hero h1 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2rem, 8.5vw, 2.9rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.lead {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+/* 掲載基準: 冒頭で「なぜこれだけなのか」が分かるように */
+.criteria {
+  margin: 0;
+  padding: 0.85rem 1rem 0.9rem;
+  border-left: 4px solid var(--sticker);
+  background: rgba(255, 210, 63, 0.18);
+  border-radius: 0 8px 8px 0;
+}
+.criteria h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.criteria h2 > span {
+  margin-left: 0.4em;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.criteria ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.criteria li + li {
+  margin-top: 0.3rem;
+}
+/* ---- カード一覧 ---- */
+.deals {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1.1rem 2rem;
+  display: grid;
+  gap: 1.6rem;
+}
+.deal-list {
+  display: grid;
+  gap: 1.6rem;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 検索・絞り込み */
+.finder {
+  display: grid;
+  gap: 0.7rem;
+}
+.finder input[type="search"] {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.finder input[type="search"]:focus-visible,
+.finder select:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 1px;
+}
+.finder-cats {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cat-chip {
+  position: relative;
+}
+.cat-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+.cat-chip span {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cat-chip small {
+  margin-left: 0.35em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cat-chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.cat-chip input:checked + span small {
+  color: #cfd8e3;
+}
+.cat-chip input:focus-visible + span {
+  outline: 3px solid var(--deal);
+  outline-offset: 2px;
+}
+.cat-chip.is-empty span {
+  opacity: 0.45;
+  cursor: default;
+}
+.finder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+.finder select {
+  margin-left: 0.4em;
+  padding: 0.35rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.finder-safe input {
+  width: 1.05rem;
+  height: 1.05rem;
+  vertical-align: -0.15em;
+  accent-color: var(--deal);
+}
+.finder-count {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.empty {
+  padding: 1.2rem;
+  border: 1.5px dashed var(--muted);
+  border-radius: 12px;
+  background: var(--card);
+}
+.empty-head {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.empty p {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+}
+.empty .btn {
+  display: inline-block;
+  font: inherit;
+  cursor: pointer;
+}
+
+.status {
+  text-align: center;
+  color: var(--muted);
+}
+.status-error {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.card {
+  position: relative;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 1.4rem 1.2rem 1.2rem;
+  box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(20, 33, 61, 0.35);
+}
+
+/* 値札シール: このページの主役 */
+.sticker {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: -0.2rem 0 0.9rem -0.2rem;
+  padding: 0.45rem 0.9rem 0.5rem;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  border-radius: 6px;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+  font-family: var(--display);
+  line-height: 1.15;
+}
+.sticker-label {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.sticker-amount {
+  font-weight: 900;
+  font-size: 2.1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.sticker-amount small {
+  font-size: 0.55em;
+  margin-left: 0.1em;
+}
+.sticker-pct {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.sticker-none {
+  background: var(--line);
+  font-weight: 700;
+}
+
+.card-title {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+
+/* カードの注意点1行 */
+.card-caution {
+  margin: -0.3rem 0 1rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #6b3d00;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.card-caution strong {
+  margin-right: 0.5em;
+}
+/* 安心条件クリアのオファーが無いカード */
+.no-safe {
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px dashed var(--muted);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* 価格の比較バー */
+.prices {
+  margin: 0 0 1.1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.price-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+.price-row dt {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.price-row .sub {
+  margin-left: 0.4em;
+  font-size: 0.78rem;
+}
+.price-row dd {
+  display: contents;
+}
+.amount {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.amount small {
+  font-size: 0.65em;
+  margin-left: 0.1em;
+}
+.price-row-retailer dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.price-row-retailer .amount {
+  font-size: 1.6rem;
+  color: var(--deal);
+}
+.bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 12px;
+  margin-top: 0.3rem;
+  border-radius: 6px;
+  background: transparent;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--apple-bar);
+}
+/* 公式との差（削れた分）をシール色で見せる */
+.price-row-retailer .bar {
+  background: repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.55) 0 6px, rgba(255, 210, 63, 0.2) 6px 12px);
+}
+.price-row-retailer .bar > span {
+  background: var(--deal);
+}
+
+/* 参考最安（条件未達）が主役の時は色を落とす */
+.price-row-ref dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.price-row-ref .amount {
+  font-size: 1.45rem;
+  color: var(--muted);
+}
+.price-row-ref .bar {
+  background: repeating-linear-gradient(-45deg, rgba(86, 100, 122, 0.25) 0 6px, rgba(86, 100, 122, 0.08) 6px 12px);
+}
+.price-row-ref .bar > span {
+  background: var(--muted);
+}
+
+/* 状態・注意点・確認日 */
+.facts {
+  margin: 0 0 1.2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.45rem;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 5.4rem 1fr;
+  gap: 0.6rem;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-top: 0.1rem;
+}
+.facts dd {
+  margin: 0;
+}
+.condition {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+/* 種別・色違いのラベル */
+.tag {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.6;
+  vertical-align: 0.08em;
+  white-space: nowrap;
+}
+.tag-used {
+  background: var(--bg);
+  color: var(--ink);
+}
+.tag-refurbished {
+  background: #dbe8ff;
+  color: #123f8a;
+}
+.tag-new {
+  background: var(--sticker);
+  color: var(--sticker-ink);
+}
+.tag-safe {
+  background: #dff5e3;
+  color: #14532d;
+}
+.tag-issue {
+  background: #fde8e8;
+  color: #8a1c1c;
+}
+.tag-diff {
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ボタン */
+.actions {
+  display: grid;
+  gap: 0.6rem;
+}
+.btn {
+  display: block;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1rem;
+}
+.btn-primary {
+  background: var(--deal);
+  color: #fff;
+}
+.btn-ghost {
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+.btn-ref {
+  border: 1.5px dashed var(--muted);
+  color: var(--ink);
+}
+.btn-amazon {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-renewed {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+
+/* 参考最安（短期保証・条件未達）: 主役と分けて正直に出す */
+.ref-offer {
+  margin-top: 1.1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1.5px dashed #c98a8a;
+  border-radius: 10px;
+  background: #fffafa;
+}
+.ref-head {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #8a1c1c;
+}
+.offer-badges {
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* ほかの店のオファー */
+.others {
+  margin-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+}
+.others summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.3rem 0;
+}
+.others summary:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 3px;
+}
+.offer-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.offer {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.offer-head {
+  display: grid;
+  gap: 0.15rem;
+}
+.offer-shop {
+  font-weight: 700;
+}
+.offer-shop a {
+  color: var(--deal);
+}
+.offer-price {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.offer-price small {
+  font-size: 0.65em;
+  margin-left: 0.1em;
+}
+.offer-gap {
+  margin-left: 0.6rem;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.offer-details {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Amazon整備済み品: 価格比較とは別枠 */
+.renewed {
+  margin-top: 1.2rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.renewed-head {
+  margin: 0 0 0.3rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.renewed-note {
+  margin: 0 0 0.8rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.renewed-points {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.renewed-points li + li {
+  margin-top: 0.2rem;
+}
+.renewed .btn {
+  background: var(--card);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* フッター */
+.site-footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1.1rem 3rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.site-footer p {
+  margin: 0 0 0.4rem;
+}
+
+/* 広告について: 必須文言は常時表示、詳細は折りたたみ */
+.ad-disclosure {
+  margin: 0 0 1.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+.site-footer .associate-statement {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.ad-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.ad-details summary:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 3px;
+}
+.ad-details-body {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+}
+.ad-details-body ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.2rem;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
