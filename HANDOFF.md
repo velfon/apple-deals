@@ -2,7 +2,8 @@
 
 Apple公式整備済製品と「安心条件（保証90日以上＋バッテリー基準明記）」を満たす他店最安を比較する公開ページ。SNS投稿の誘導先。Mac・iPad中心の方針（現掲載は iPad 3・iPhone 2）。
 
-- 公開: https://apple-deals.lovenf.org/ （https://apple-deals.lovenf.workers.dev/）／ GitHub: velfon/apple-deals（公開・**未コミット・未push**）
+- 公開: https://apple-deals.lovenf.org/ （https://apple-deals.lovenf.workers.dev/）／ GitHub: velfon/apple-deals（公開）
+- Muse（情報の更新）と Claude（実装）の分担、公開の手順: `AGENTS.md`
 - Cloudflare Workers の静的アセットのみ（Worker スクリプトなし）
 
 ## 構成の要点
@@ -11,7 +12,8 @@ Apple公式整備済製品と「安心条件（保証90日以上＋バッテリ�
 index.html              上部の短い【PR】表記・ヒーロー（掲載基準）・フッター（広告について）。/config.js と LinkSwitch(vcdal.js) を head で読む
 src/main.ts             deals.json → 掲載基準で絞る → 検索・絞り込みUI（finder）→ カード描画
 src/style.css           モバイル優先・基準18px
-public/data/deals.json  比較データ（手動更新。ビルド不要で dist へコピー）
+public/data/deals.json  比較データ（Muse が毎朝更新。価格の正本は公開中のもの。ビルド時に dist へコピー）
+scripts/                データの検査（check-data）、公開前の検査（check-deploy）、公開中の価格の取り込み（sync-data）
 public/config.js        AMAZON_ASSOCIATE_TAG="lovenfdiary-22"、var vc_pid="892783454"（LinkSwitch）
 public/404.html         404（config.js・vcdal.js・favicon も読む）
 public/favicon.svg      ファビコン原本（紺 #14213d 角丸地に黄 #ffd23f の値札＋%）。PNG はここから rsvg-convert で生成
@@ -32,14 +34,6 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 ## 今回決めたこと
 
 - 2026-12-27 ファビコン追加: 値札タグ＋%の自作意匠（Appleロゴは商標のため不使用）。色はサイトの --ink（紺）と --sticker（黄）。index.html と 404.html の head に `rel="icon"`（SVG・32px PNG）、index.html に `rel="apple-touch-icon"`。デプロイ後、本番 HTML に link タグがあり 3 ファイルとも HTTP 200 を確認。再生成: `rsvg-convert -w 32 -h 32 public/favicon.svg -o public/favicon-32x32.png`、apple-touch-icon は SVG の `rx="14"` を外したものを 180px で書き出す。
-
-- 2026-12-27 日次確認を反映: Apple公式5件（価格変更なし・在庫あり）・offer 全18件を確認し、`updatedAt`・全 `appleCheckedAt`・全 offer の `checkedAt` を 2026-12-27 に。Back Market 12.9インチ 256GB 133,330→137,200（値上げ）、Back Market 1TB 164,548→164,542、イオシス 512GB 在庫7→6。caution・各カードの主役は不変。
-
-- 2026-12-26 日次確認を反映: Apple公式5件（価格変更なし・在庫あり）・offer 全19件を確認し、`updatedAt`・全 `appleCheckedAt`・残る全 offer（18件）の `checkedAt` を 2026-12-26 に。イオシス 12.9インチ 256GB は売り切れで offer 削除（同カードはクリア品なしのまま）。PRODIG 11インチ 値下げ 送料込み 120,600→105,600（本体104,300）・在庫矛盾解消（残り1個・購入可）。PRODIG 512GB も在庫矛盾解消（残り1個）→ 512GB の安心条件最安は PRODIG 137,600 に。Back Market 値上げ 1TB 160,591→164,548・512GB 131,889→141,730。じゃんぱら 512GB 値下げ 137,980→132,980（最安・保証1ヶ月で未達）。イオシス 512GB 在庫7。caution を3カードで更新。
-
-- 2026-12-25 日次確認を反映: Apple公式5件・offer 全19件を確認し、`updatedAt`・全 `appleCheckedAt`・全 offer の `checkedAt` を 2026-12-25 に。Back Market 1TB 161,000→160,591（値下げ）、にこスマ 512GB 142,200→145,200（値上げ）、イオシス 1TB は在庫1（note と caution 末尾を更新）、じゃんぱら 512GB のバッテリー表記を商品ページに合わせ「81%（11月時点）」に。各カードの主役は不変。
-
-- 2026-12-24 日次確認を反映: Apple公式5件・他店 offer 全19件を確認し、`updatedAt`・全 `appleCheckedAt`・全 offer の `checkedAt` を 2026-12-24 に。値下げ: じゃんぱら 1TB 160,980→155,980（バッテリー85%・12月時点を明記。保証1ヶ月なので安心条件は未達のまま）、PRODIG 512GB 送料込み 142,600→137,600（在庫表示が矛盾している旨を注記）。じゃんぱら 512GB のバッテリー表記を「81%（12月時点）」に、fs-mobile 128GB に「シルバーは売り切れ」を追記。各カードの主役は不変。
 
 ### 2026-12-23
 
@@ -69,7 +63,7 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 
 ## 次にやること
 
-1. 日次の価格・在庫確認と deals.json 更新（在庫1/残り1個の品＝イオシス 1TB・PRODIG 2件・じゃんぱら 512GB を重点的に）。
+1. 日次の価格・在庫確認と deals.json 更新（Muse が担当。在庫1/残り1個の品＝イオシス 1TB・PRODIG 2件・じゃんぱら 512GB を重点的に）。
 2. 274件リストからの取り込み（下記案）で Mac・iPad を追加。ブランド名の検討。
 3. ASP 提携後に affiliateUrl を記入（上記手順）。
 
@@ -87,8 +81,9 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 ```
 npm install
 npm run dev      # http://localhost:5173
+npm run check    # deals.json の形式と値を検査
 npm run build    # tsc --noEmit + vite build（テストは無し。型チェックのみ）
-npm run deploy   # build → wrangler deploy（apple-deals.lovenf.org）
+npm run deploy   # main と一致するか検査 → 公開中の価格を取り込み → check → build → wrangler deploy
 ```
 
 ## 調査メモ（2026-12-21）
