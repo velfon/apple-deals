@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check": "node scripts/check-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && npx -y wrangler@latest deploy"
+    "deploy": "node scripts/check-deploy.mjs && node scripts/sync-data.mjs && npm run check && npm run build && npx -y wrangler@latest deploy"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
