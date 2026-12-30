@@ -1,6 +1,6 @@
 # HANDOFF — apple-deals
 
-Apple公式整備済製品と「安心条件（保証90日以上＋バッテリー基準明記）」を満たす他店最安を比較する公開ページ。SNS投稿の誘導先。Mac・iPad中心の方針（現掲載は iPad 3・iPhone 2）。
+Apple公式整備済製品と「安心条件（保証90日以上＋バッテリー基準明記）」を満たす他店最安を比較する公開ページ。SNS投稿の誘導先。対象は Apple公式整備済製品に載っているものすべて（Mac・iPad・iPhone など）で、掲載基準を満たすものだけ表示（現掲載は iPad 3・iPhone 2）。
 
 - 公開: https://apple-deals.lovenf.org/ （https://apple-deals.lovenf.workers.dev/）／ GitHub: velfon/apple-deals（公開）
 - Muse（情報の更新）と Claude（実装）の分担、公開の手順: `AGENTS.md`
@@ -9,7 +9,7 @@ Apple公式整備済製品と「安心条件（保証90日以上＋バッテリ�
 ## 構成の要点
 
 ```
-index.html              上部の短い【PR】表記・ヒーロー（掲載基準）・フッター（広告について）。/config.js と LinkSwitch(vcdal.js) を head で読む
+index.html              上部の短い【PR】表記・ヒーロー（リード文 → 対象範囲 → 掲載基準）・フッター（広告について）。/config.js と LinkSwitch(vcdal.js) を head で読む
 src/main.ts             deals.json → 掲載基準で絞る → 検索・絞り込みUI（finder）→ カード描画
 src/style.css           モバイル優先・基準18px
 public/data/deals.json  比較データ（Muse が毎朝更新。価格の正本は公開中のもの。ビルド時に dist へコピー）
@@ -33,6 +33,7 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 
 ## 今回決めたこと
 
+- 2026-12-30 対象範囲の文面（ユーザー承認済み・原文のまま）をヒーローの掲載基準の直前に追加:「対象は、Apple公式整備済製品に載っているものすべてです。iPhoneやiPadだけでなく、Macも含みます。ただし、掲載基準（公式整備済より15%以上または2万円以上安いこと、送料込み）を満たさないものは載せていません。」。食い違うリード文の「Mac・iPadを中心に掲載していきます（現在はiPad・iPhoneのみ）。」は削除。
 - 2026-12-28 文言: サイト上の「主役」をやめた。掲載基準の2項目めを「比べる価格は安心条件クリア最安（保証90日以上＋バッテリー基準明記の店のうち、最も安いもの）です。保証が短い店や、保証・バッテリーの記載がない店は「参考最安」として分けて表示します。」に。HANDOFF 内の説明でも「比べる価格」と呼ぶ（過去の記録の「主役」はそのまま）。
 - 2026-12-27 ファビコン追加: 値札タグ＋%の自作意匠（Appleロゴは商標のため不使用）。色はサイトの --ink（紺）と --sticker（黄）。index.html と 404.html の head に `rel="icon"`（SVG・32px PNG）、index.html に `rel="apple-touch-icon"`。デプロイ後、本番 HTML に link タグがあり 3 ファイルとも HTTP 200 を確認。再生成: `rsvg-convert -w 32 -h 32 public/favicon.svg -o public/favicon-32x32.png`、apple-touch-icon は SVG の `rx="14"` を外したものを 180px で書き出す。
 
