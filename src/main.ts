@@ -217,6 +217,10 @@ function renderDeal(d: Deal): string {
   const appleUrl = safeUrl(d.appleUrl);
   const mainLink = offerLink(main);
   const renewedUrl = amazonProductUrl(d.amazonRenewedUrl ?? "");
+  const amazonNote = (d.amazonNote ?? "").trim();
+  const amazonNoteHtml = amazonNote
+    ? `<span class="renewed-note">${escapeHtml(amazonNote)}${amazonNote.endsWith("。") ? "" : "。"}</span>`
+    : "";
   const buttons = [
     // 「（Yahoo!ショッピング）」など販売場所の補足はボタンでは省く
     mainLink.href
@@ -292,12 +296,18 @@ function renderDeal(d: Deal): string {
     }
 
     <aside class="renewed" aria-label="Amazon整備済み品">
-      <p class="renewed-head">Amazon整備済み品（別枠・価格比較の対象外）</p>
-      <ul class="renewed-points">
-        <li>Amazonが認定した<strong>出品者が検査・整備</strong>した商品です。Appleによる整備ではありません。</li>
-        <li>保証は<strong>Amazon整備済み品保証（最低180日）</strong>。Apple公式の認定整備済製品（Apple保証1年）とは別物です。</li>
-        <li>価格・状態・バッテリーは出品ごとに違うため、このページでは価格を比較していません。Amazonの商品ページで確認してください。</li>
-      </ul>${d.amazonNote ? `\n      <p class="renewed-note">${escapeHtml(d.amazonNote)}。</p>` : ""}
+      <div class="renewed-body">
+        <p class="renewed-head">Amazon整備済み品（別枠・比較対象外）</p>
+        <p class="renewed-summary">出品者整備・最低180日保証（Apple公式1年保証とは別物）。${amazonNoteHtml}</p>
+      </div>
+      <details class="renewed-policy">
+        <summary>詳しい違いを見る</summary>
+        <ul class="renewed-points">
+          <li>Amazonが認定した<strong>出品者が検査・整備</strong>した商品です。Appleによる整備ではありません。</li>
+          <li>保証は<strong>Amazon整備済み品保証（最低180日）</strong>。Apple公式の認定整備済製品（Apple保証1年）とは別物です。</li>
+          <li>価格・状態・バッテリーは出品ごとに違うため、このページでは価格を比較していません。Amazonの商品ページで確認してください。</li>
+        </ul>
+      </details>
       ${
         renewedUrl
           ? linkButton(renewedUrl, "Amazon整備済み品を見る", "renewed", Boolean(associateTag))

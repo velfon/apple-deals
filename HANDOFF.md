@@ -29,7 +29,7 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 - リンク: `affiliateUrl`（http/https）があれば url より優先し `rel="sponsored noopener"`。その `affiliateNetwork` 名をフッター「広告について」の一覧（`#ad-networks`）へ自動追記。affiliateUrl が無い事業者は載らない。
 - 広告表記: 上部は「【PR】このページにはアフィリエイト広告が含まれます。広告について」だけ（本文と同じ 1rem・最上部＝ステマ規制対応）。事業者名の列挙はフッターの `<details>`「広告について」へ。Amazon 必須文言（運営規約第5条）は折りたたみの外、フッター先頭に常時表示（HTML で常時表示、タグ空のときだけ main.ts が隠す）＋詳細内にも記載。上部リンクで詳細が開く。
 - 規約まわり（壊さないこと）: Amazon 価格は手入力表示しない／Amazon リンクは config のタグを付け直し `rel="sponsored"`／上部【PR】常時表示＋Amazon 必須文言の常時表示／LinkSwitch 設置維持。vcdal.js は `tag=` 付き Amazon リンクを変換しない実装（確認済み）。
-- Amazon整備済み品は別枠・価格比較対象外（出品者整備・最低180日保証、Apple公式1年保証とは別物、と箇条書きで明記）。
+- Amazon整備済み品は別枠・価格比較対象外（コンパクトな帯で出品者整備・最低180日保証・Apple公式1年保証とは別物である旨と商品ごとの注記を1行表示し、3項目の詳しい説明は帯内の `<details>`「詳しい違いを見る」で開閉）。
 
 ## 今回決めたこと
 
