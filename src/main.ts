@@ -450,7 +450,7 @@ function renderControls(listed: Deal[], st: ViewState): string {
           <input type="checkbox" name="safe"${st.safeOnly ? " checked" : ""} /> 安心条件クリアのみ
         </label>
       </div>
-      <p class="finder-count" aria-live="polite"></p>
+      <p class="finder-count" role="status" aria-live="polite" aria-atomic="true"></p>
     </form>`;
 }
 
@@ -514,13 +514,13 @@ async function main() {
     appendAdNetworks(listed);
     document.querySelectorAll("[data-listed-count]").forEach((el) => (el.textContent = String(listed.length)));
     if (!listed.length) {
-      root.innerHTML = `<p class="status">現在、掲載基準を満たす商品はありません。</p>`;
+      root.innerHTML = `<p class="status" role="status">現在、掲載基準を満たす商品はありません。</p>`;
       return;
     }
     mountFinder(root, listed);
   } catch (e) {
     console.error(e);
-    root.innerHTML = `<p class="status status-error">価格データを読み込めませんでした。ページを再読み込みしてください。</p>`;
+    root.innerHTML = `<p class="status status-error" role="alert">価格データを読み込めませんでした。ページを再読み込みしてください。</p>`;
   }
 }
 
