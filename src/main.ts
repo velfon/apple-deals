@@ -84,9 +84,10 @@ function amazonProductUrl(raw: string): string {
   return url.toString();
 }
 
+const relOf = (sponsored: boolean) => (sponsored ? "sponsored noopener" : "noopener");
+
 function linkButton(href: string, label: string, kind: string, sponsored = false): string {
-  const rel = sponsored ? "sponsored noopener" : "noopener";
-  return `<a class="btn btn-${kind}" href="${escapeHtml(href)}" target="_blank" rel="${rel}">${escapeHtml(label)}</a>`;
+  return `<a class="btn btn-${kind}" href="${escapeHtml(href)}" target="_blank" rel="${relOf(sponsored)}">${escapeHtml(label)}</a>`;
 }
 
 const offerTypeLabel: Record<OfferType, string> = { used: "中古", refurbished: "整備品", new: "未開封" };
@@ -139,8 +140,6 @@ function offerLink(o: Offer): { href: string; sponsored: boolean } {
   return aff ? { href: aff, sponsored: true } : { href: safeUrl(o.url), sponsored: false };
 }
 
-const relOf = (sponsored: boolean) => (sponsored ? "sponsored noopener" : "noopener");
-
 function shopLink(o: Offer): string {
   const { href, sponsored } = offerLink(o);
   return href
@@ -175,15 +174,19 @@ function gapText(o: Offer, base: Offer, baseLabel: string): string {
   return gap >= 0 ? `${baseLabel}+${yen(gap)}円` : `${baseLabel}より${yen(-gap)}円安い`;
 }
 
+function renderOfferBody(offer: Offer, base: Offer, baseLabel: string, appleColor: string, badgesHtml: string): string {
+  return `
+      <div class="offer-head">
+        <span class="offer-shop">${typeTag(offer.type)} ${shopLink(offer)}</span>
+        <span class="offer-price">${yen(offer.totalJpy)}<small>円</small><span class="offer-gap">${gapText(offer, base, baseLabel)}</span></span>
+      </div>
+      <p class="offer-badges">${badgesHtml}</p>
+      <p class="offer-details">${offerDetails(offer, appleColor)}</p>`;
+}
+
 function renderOtherOffer(o: Offer, base: Offer, baseLabel: string, appleColor: string): string {
   return `
-      <li class="offer">
-        <div class="offer-head">
-          <span class="offer-shop">${typeTag(o.type)} ${shopLink(o)}</span>
-          <span class="offer-price">${yen(o.totalJpy)}<small>円</small><span class="offer-gap">${gapText(o, base, baseLabel)}</span></span>
-        </div>
-        <p class="offer-badges">${isSafe(o) ? safeTag() : issueTags(o)}</p>
-        <p class="offer-details">${offerDetails(o, appleColor)}</p>
+      <li class="offer">${renderOfferBody(o, base, baseLabel, appleColor, isSafe(o) ? safeTag() : issueTags(o))}
       </li>`;
 }
 
@@ -191,13 +194,7 @@ function renderOtherOffer(o: Offer, base: Offer, baseLabel: string, appleColor: 
 function renderRefOffer(ref: Offer, hero: Offer, appleColor: string): string {
   return `
     <section class="ref-offer" aria-label="参考最安（短期保証・条件未達）">
-      <p class="ref-head">参考最安（短期保証・条件未達）</p>
-      <div class="offer-head">
-        <span class="offer-shop">${typeTag(ref.type)} ${shopLink(ref)}</span>
-        <span class="offer-price">${yen(ref.totalJpy)}<small>円</small><span class="offer-gap">${gapText(ref, hero, "安心条件クリア最安")}</span></span>
-      </div>
-      <p class="offer-badges">${issueTags(ref)}</p>
-      <p class="offer-details">${offerDetails(ref, appleColor)}</p>
+      <p class="ref-head">参考最安（短期保証・条件未達）</p>${renderOfferBody(ref, hero, "安心条件クリア最安", appleColor, issueTags(ref))}
     </section>`;
 }
 
