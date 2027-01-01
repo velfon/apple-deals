@@ -1,9 +1,12 @@
 // deals.json の形式と値を検査する。使い方: node scripts/check-data.mjs [ファイル]
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-
-const CATEGORIES = ["mac", "ipad", "iphone", "watch", "other"];
-const OFFER_TYPES = ["used", "refurbished", "new"];
+import {
+  CATEGORIES,
+  DEAL_FIELDS as SCHEMA_DEAL_FIELDS,
+  OFFER_FIELDS as SCHEMA_OFFER_FIELDS,
+  OFFER_TYPES,
+} from "../src/schema.js";
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const isText = (v) => typeof v === "string";
@@ -63,6 +66,21 @@ const OFFER_FIELDS = {
   note: text,
   checkedAt: date,
 };
+
+function assertFieldsAligned(name, schemaFields, validatorFields) {
+  const expected = new Set(schemaFields);
+  const actual = new Set(Object.keys(validatorFields));
+  const missing = schemaFields.filter((f) => !actual.has(f));
+  const extra = Object.keys(validatorFields).filter((f) => !expected.has(f));
+  if (missing.length || extra.length) {
+    throw new Error(
+      `${name} が src/schema.js と一致していません (不足: ${missing.join(", ") || "なし"}, 余剰: ${extra.join(", ") || "なし"})`,
+    );
+  }
+}
+
+assertFieldsAligned("DEAL_FIELDS", SCHEMA_DEAL_FIELDS, DEAL_FIELDS);
+assertFieldsAligned("OFFER_FIELDS", SCHEMA_OFFER_FIELDS, OFFER_FIELDS);
 
 function checkFields(value, fields, where, errors) {
   for (const [name, [valid, hint, optional]] of Object.entries(fields)) {

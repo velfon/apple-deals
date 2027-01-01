@@ -1,49 +1,5 @@
 import "./style.css";
-
-type OfferType = "used" | "refurbished" | "new";
-
-type Offer = {
-  shop: string;
-  type: OfferType;
-  priceJpy: number;
-  totalJpy: number; // 送料込み総額
-  condition: string;
-  color: string;
-  battery: string;
-  batteryStated: boolean; // バッテリー基準（%や下限）が店の表記で明記されているか
-  warranty: string;
-  warrantyDays: number | null; // 保証日数。期間が読み取れないものは null
-  url: string;
-  affiliateUrl?: string; // ASP経由のリンク（あれば url より優先）
-  affiliateNetwork?: string; // affiliateUrl の提供元（PR表記に追記する名前）
-  note: string;
-  checkedAt: string;
-};
-
-type Category = "mac" | "ipad" | "iphone" | "watch" | "other";
-
-type Deal = {
-  id: string; // 取り込み・照合用の一意キー
-  title: string;
-  category: Category;
-  model: string; // 例: "iPad Pro 12.9インチ（第6世代）"
-  chip: string; // 例: "M2"
-  memory: string; // 例: "8GB"
-  storage: string; // 例: "256GB"
-  connectivity: string; // 例: "Wi-Fi" / "Wi-Fi + Cellular" / "SIMフリー"
-  keywords?: string[]; // 表記ゆれ対策の検索語
-  appleModelNumber?: string; // Apple整備済の型番（例: FNXR3J/A）
-  applePriceJpy: number;
-  appleColor: string;
-  appleUrl: string;
-  appleCheckedAt?: string; // Apple公式の価格・在庫を確認した日（YYYY-MM-DD）
-  caution?: string; // カードの注意点1行
-  amazonRenewedUrl?: string;
-  amazonNote?: string;
-  offers: Offer[];
-};
-
-type DealsFile = { updatedAt?: string; deals: Deal[] };
+import { CATEGORIES, OFFER_TYPES, type Category, type Deal, type DealsFile, type Offer, type OfferType } from "./schema.js";
 
 declare global {
   interface Window {
@@ -89,7 +45,8 @@ function linkButton(href: string, label: string, kind: string, sponsored = false
   return `<a class="btn btn-${kind}" href="${escapeHtml(href)}" target="_blank" rel="${rel}">${escapeHtml(label)}</a>`;
 }
 
-const offerTypeLabel: Record<OfferType, string> = { used: "中古", refurbished: "整備品", new: "未開封" };
+const OFFER_TYPE_LABELS: Record<OfferType, string> = { used: "中古", refurbished: "整備品", new: "未開封" };
+const offerTypeLabel = Object.fromEntries(OFFER_TYPES.map((t) => [t, OFFER_TYPE_LABELS[t]])) as Record<OfferType, string>;
 
 const typeTag = (t: OfferType) => `<span class="tag tag-${t}">${offerTypeLabel[t] ?? ""}</span>`;
 
@@ -343,13 +300,17 @@ function bindAdDisclosureLink(): void {
 
 // ---- 検索・絞り込み・並び替え ----
 
-const CATEGORIES: [Category | "all", string][] = [
+const CATEGORY_LABELS: Record<Category, string> = {
+  mac: "Mac",
+  ipad: "iPad",
+  iphone: "iPhone",
+  watch: "Apple Watch",
+  other: "その他",
+};
+
+const CATEGORY_OPTIONS: [Category | "all", string][] = [
   ["all", "すべて"],
-  ["mac", "Mac"],
-  ["ipad", "iPad"],
-  ["iphone", "iPhone"],
-  ["watch", "Apple Watch"],
-  ["other", "その他"],
+  ...CATEGORIES.map((c): [Category, string] => [c, CATEGORY_LABELS[c]]),
 ];
 
 type SortKey = "saving" | "rate" | "price-asc" | "price-desc";
@@ -367,7 +328,7 @@ type ViewState = { q: string; cat: Category | "all"; sort: SortKey; safeOnly: bo
 const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
 function searchText(d: Deal): string {
-  const cat = CATEGORIES.find(([k]) => k === d.category)?.[1] ?? "";
+  const cat = CATEGORY_LABELS[d.category] ?? "";
   return normalize(
     [d.title, d.model, d.chip, d.memory, d.storage, d.connectivity, d.appleModelNumber ?? "", cat, ...(d.keywords ?? [])].join(" "),
   );
@@ -405,7 +366,7 @@ function readState(): ViewState {
   const sort = p.get("sort") ?? "saving";
   return {
     q: p.get("q") ?? "",
-    cat: CATEGORIES.some(([k]) => k === cat) ? (cat as ViewState["cat"]) : "all",
+    cat: CATEGORY_OPTIONS.some(([k]) => k === cat) ? (cat as ViewState["cat"]) : "all",
     sort: SORTS.some(([k]) => k === sort) ? (sort as SortKey) : "saving",
     safeOnly: p.get("safe") === "1",
   };
@@ -424,7 +385,7 @@ function writeState(st: ViewState): void {
 
 function renderControls(listed: Deal[], st: ViewState): string {
   const count = (k: Category | "all") => (k === "all" ? listed.length : listed.filter((d) => d.category === k).length);
-  const cats = CATEGORIES.map(([k, label]) => {
+  const cats = CATEGORY_OPTIONS.map(([k, label]) => {
     const n = count(k);
     return `<label class="cat-chip${n === 0 ? " is-empty" : ""}">
           <input type="radio" name="cat" value="${k}"${st.cat === k ? " checked" : ""}${n === 0 && st.cat !== k ? " disabled" : ""} />
