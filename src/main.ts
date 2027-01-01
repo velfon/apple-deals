@@ -190,15 +190,15 @@ function renderOtherOffer(o: Offer, base: Offer, baseLabel: string, appleColor: 
 // 安心条件クリア最安より安い条件未達品を、隠さず別枠で見せる
 function renderRefOffer(ref: Offer, hero: Offer, appleColor: string): string {
   return `
-    <section class="ref-offer" aria-label="参考最安（短期保証・条件未達）">
-      <p class="ref-head">参考最安（短期保証・条件未達）</p>
+    <div class="ref-offer">
+      <h3 class="ref-head">参考最安（短期保証・条件未達）</h3>
       <div class="offer-head">
         <span class="offer-shop">${typeTag(ref.type)} ${shopLink(ref)}</span>
         <span class="offer-price">${yen(ref.totalJpy)}<small>円</small><span class="offer-gap">${gapText(ref, hero, "安心条件クリア最安")}</span></span>
       </div>
       <p class="offer-badges">${issueTags(ref)}</p>
       <p class="offer-details">${offerDetails(ref, appleColor)}</p>
-    </section>`;
+    </div>`;
 }
 
 function renderDeal(d: Deal): string {
@@ -229,7 +229,7 @@ function renderDeal(d: Deal): string {
   const sticker = !hero
     ? `<div class="sticker sticker-none">安心条件クリアなし</div>`
     : diff > 0
-      ? `<div class="sticker" aria-label="安心条件クリア最安との差額 ${yen(diff)}円、${pct}%安い">
+      ? `<div class="sticker">
          <span class="sticker-label">差額（安心条件クリア）</span>
          <span class="sticker-amount">${yen(diff)}<small>円</small></span>
          <span class="sticker-pct">${pct}%安い</span>
@@ -291,8 +291,8 @@ function renderDeal(d: Deal): string {
         : ""
     }
 
-    <aside class="renewed" aria-label="Amazon整備済み品">
-      <p class="renewed-head">Amazon整備済み品（別枠・価格比較の対象外）</p>
+    <div class="renewed">
+      <h3 class="renewed-head">Amazon整備済み品（別枠・価格比較の対象外）</h3>
       <ul class="renewed-points">
         <li>Amazonが認定した<strong>出品者が検査・整備</strong>した商品です。Appleによる整備ではありません。</li>
         <li>保証は<strong>Amazon整備済み品保証（最低180日）</strong>。Apple公式の認定整備済製品（Apple保証1年）とは別物です。</li>
@@ -303,7 +303,7 @@ function renderDeal(d: Deal): string {
           ? linkButton(renewedUrl, "Amazon整備済み品を見る", "renewed", Boolean(associateTag))
           : linkButton(amazonSearchUrl(`${d.title} 整備済み品`), "Amazon整備済み品で探す", "renewed", Boolean(associateTag))
       }
-    </aside>
+    </div>
   </article>`;
 }
 
