@@ -381,22 +381,38 @@ function matchesQuery(d: Deal, q: string): boolean {
 }
 
 function compareDeals(a: Deal, b: Deal, sort: SortKey): number {
+  // すべての並び順で、安心条件クリアのオファーがあるカードを先に表示する
+  const safeA = safeBestOf(a) ? 1 : 0;
+  const safeB = safeBestOf(b) ? 1 : 0;
+  if (safeA !== safeB) return safeB - safeA;
+
   const [ma, mb] = [mainOfferOf(a), mainOfferOf(b)];
   const saving = (d: Deal, m: Offer) => d.applePriceJpy - m.totalJpy;
+  const rate = (d: Deal, m: Offer) => (d.applePriceJpy > 0 ? saving(d, m) / d.applePriceJpy : 0);
+
+  let primary = 0;
   switch (sort) {
     case "rate":
-      return saving(b, mb) / b.applePriceJpy - saving(a, ma) / a.applePriceJpy;
+      primary = rate(b, mb) - rate(a, ma);
+      break;
     case "price-asc":
-      return ma.totalJpy - mb.totalJpy;
+      primary = ma.totalJpy - mb.totalJpy;
+      break;
     case "price-desc":
-      return mb.totalJpy - ma.totalJpy;
-    default: {
-      // 差額順: 安心条件クリアのオファーがあるカードを先に
-      const safeA = safeBestOf(a) ? 1 : 0;
-      const safeB = safeBestOf(b) ? 1 : 0;
-      return safeB - safeA || saving(b, mb) - saving(a, ma);
-    }
+      primary = mb.totalJpy - ma.totalJpy;
+      break;
+    default:
+      primary = saving(b, mb) - saving(a, ma);
+      break;
   }
+
+  return (
+    primary ||
+    saving(b, mb) - saving(a, ma) ||
+    ma.totalJpy - mb.totalJpy ||
+    a.title.localeCompare(b.title, "ja") ||
+    a.id.localeCompare(b.id)
+  );
 }
 
 function readState(): ViewState {
@@ -459,7 +475,12 @@ function renderResults(listed: Deal[], st: ViewState): void {
     .filter((d) => (st.cat === "all" || d.category === st.cat) && matchesQuery(d, st.q) && (!st.safeOnly || safeBestOf(d)))
     .sort((a, b) => compareDeals(a, b, st.sort));
   const countEl = document.querySelector(".finder-count");
-  if (countEl) countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）`;
+  if (countEl) {
+    const hasSafe = results.some((d) => Boolean(safeBestOf(d)));
+    const hasRefOnly = results.some((d) => !safeBestOf(d));
+    const orderNote = hasSafe && hasRefOnly ? "・安心条件クリアを先に表示" : "";
+    countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）${orderNote}`;
+  }
   const list = document.getElementById("deal-list")!;
   list.innerHTML = results.length
     ? results.map(renderDeal).join("")

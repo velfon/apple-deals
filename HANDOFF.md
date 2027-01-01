@@ -24,8 +24,8 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
   オファー `shop, type(used|refurbished|new), priceJpy, totalJpy(送料込み), condition, color, battery, batteryStated, warranty, warrantyDays(不明はnull), url, affiliateUrl, affiliateNetwork, note, checkedAt`。
 - 安心条件 = `warrantyDays >= 90` かつ `batteryStated === true` かつ battery 非空。判定不能は未達（安全側）。保証換算: 3ヶ月=90、1ヶ月=30、1年=365。
 - 掲載基準（main.ts `meetsListingCriteria`）: 最安オファー（送料込み）が Apple 公式より 15%以上 または 2万円以上 安いカードだけ表示。基準外はデータにあっても出ない。冒頭の「掲載基準」に同じ内容と掲載件数（`data-listed-count`）を表示。
-- 検索・絞り込み: キーワード（NFKC・大小文字・空白を無視、空白区切り AND。対象は title/model/chip/memory/storage/connectivity/型番/カテゴリ名/keywords）、カテゴリ（0件は無効表示）、並び替え（差額順＝安心条件クリア優先／割引率順／価格の安い順／高い順）、「安心条件クリアのみ」。状態は URL（`?q=&cat=&sort=&safe=1`）に残るので SNS で条件付きリンクを共有できる。0件時は掲載基準を添えた「条件に合う商品はありません」と「条件をクリア」。
-- 比べる価格（価格バー・差額シール・「〇〇で見る」）= 安心条件クリアの最安。それより安い未達品は「参考最安（短期保証・条件未達）」の破線枠に理由タグ付きで表示。クリア品ゼロのカードは「安心条件クリアなし」と明記し参考最安を同じ位置に（色を落とす）。カード順はクリア品ありを先に差額順。
+- 検索・絞り込み: キーワード（NFKC・大小文字・空白を無視、空白区切り AND。対象は title/model/chip/memory/storage/connectivity/型番/カテゴリ名/keywords）、カテゴリ（0件は無効表示）、並び替え（差額順／割引率順／価格の安い順／高い順。いずれも安心条件クリアを先に表示し、同値は差額→価格→商品名で安定ソート）、「安心条件クリアのみ」。状態は URL（`?q=&cat=&sort=&safe=1`）に残るので SNS で条件付きリンクを共有できる。0件時は掲載基準を添えた「条件に合う商品はありません」と「条件をクリア」。
+- 比べる価格（価格バー・差額シール・「〇〇で見る」）= 安心条件クリアの最安。それより安い未達品は「参考最安（短期保証・条件未達）」の破線枠に理由タグ付きで表示。クリア品ゼロのカードは「安心条件クリアなし」と明記し参考最安を同じ位置に（色を落とす）。カード順はどの並び替えでもクリア品ありを先に表示（混在時は件数行に注記）。
 - リンク: `affiliateUrl`（http/https）があれば url より優先し `rel="sponsored noopener"`。その `affiliateNetwork` 名をフッター「広告について」の一覧（`#ad-networks`）へ自動追記。affiliateUrl が無い事業者は載らない。
 - 広告表記: 上部は「【PR】このページにはアフィリエイト広告が含まれます。広告について」だけ（本文と同じ 1rem・最上部＝ステマ規制対応）。事業者名の列挙はフッターの `<details>`「広告について」へ。Amazon 必須文言（運営規約第5条）は折りたたみの外、フッター先頭に常時表示（HTML で常時表示、タグ空のときだけ main.ts が隠す）＋詳細内にも記載。上部リンクで詳細が開く。
 - 規約まわり（壊さないこと）: Amazon 価格は手入力表示しない／Amazon リンクは config のタグを付け直し `rel="sponsored"`／上部【PR】常時表示＋Amazon 必須文言の常時表示／LinkSwitch 設置維持。vcdal.js は `tag=` 付き Amazon リンクを変換しない実装（確認済み）。
