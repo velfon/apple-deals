@@ -18,6 +18,8 @@ public/config.js        AMAZON_ASSOCIATE_TAG="lovenfdiary-22"、var vc_pid="8927
 public/404.html         404（config.js・vcdal.js・favicon も読む）
 public/favicon.svg      ファビコン原本（紺 #14213d 角丸地に黄 #ffd23f の値札＋%）。PNG はここから rsvg-convert で生成
 public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS が丸める）
+public/ogp.svg          OGP画像原本（1200×630、紺 #14213d 地に黄 #ffd23f の値札＋%モチーフ）。PNG は `rsvg-convert -w 1200 -h 630 public/ogp.svg -o public/ogp.png` で生成
+public/ogp.png          OGP・Twitter large card 用画像（1200×630）
 ```
 
 - データ: カード `id（照合キー）, title, category(mac|ipad|iphone|watch|other), model, chip, memory, storage, connectivity, keywords[], appleModelNumber, applePriceJpy, appleColor, appleUrl, appleCheckedAt（Apple公式の価格・在庫の確認日。価格行に表示）, caution（注意点1行）, amazonRenewedUrl, amazonNote, offers[]`。データに追加するだけで検索・カテゴリ件数に反映される。
@@ -61,7 +63,7 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 - 全 offer は 2026-12-27 確認済み。PRODIG（11インチ・512GB）はいずれも残り1個・購入ボタン有効。fs-mobile シルバー売り切れ・にこスマの保証表示矛盾（「1年」と「3ヶ月」の併存）は継続。
 - Back Market 512GB ホワイト B ¥121,690（12/21 時点の色選択欄の表示のみ・未確認）。iPad の Back Market/イオシスのバッテリー基準は問い合わせ等で確認できれば安心条件に入りうる。
 - デプロイ直後、カスタムドメインの `/` で Cloudflare キャッシュに旧 HTML（削除済み CSS を参照）が数十秒〜数分残ることがあった。デプロイ後は `curl https://apple-deals.lovenf.org/ | grep index-` で新しいアセット名になったかを確認。続くようなら Cloudflare のキャッシュ設定を見直す。
-- `appledeals.tokyo` との名称の紛らわしさ（レポート指摘）。OGP画像なし。価格の自動取得なし。
+- `appledeals.tokyo` との名称の紛らわしさ（レポート指摘）。価格の自動取得なし。
 
 ## 次にやること
 
