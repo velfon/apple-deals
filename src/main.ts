@@ -513,6 +513,16 @@ async function main() {
     const listed = data.deals.filter((d) => d.offers?.length && meetsListingCriteria(d));
     appendAdNetworks(listed);
     document.querySelectorAll("[data-listed-count]").forEach((el) => (el.textContent = String(listed.length)));
+    const updatedAt = typeof data.updatedAt === "string" ? data.updatedAt.trim() : "";
+    if (updatedAt) {
+      document.querySelectorAll<HTMLTimeElement>("[data-updated-at]").forEach((el) => {
+        el.setAttribute("datetime", updatedAt);
+        el.textContent = formatDate(updatedAt);
+      });
+      document.querySelectorAll<HTMLElement>("[data-updated-at-wrap]").forEach((el) => {
+        el.hidden = false;
+      });
+    }
     if (!listed.length) {
       root.innerHTML = `<p class="status">現在、掲載基準を満たす商品はありません。</p>`;
       return;
