@@ -4,6 +4,7 @@
   --bg: #e9eef4;
   --card: #ffffff;
   --line: #cfd8e3;
+  --control-border: #64748b;
   --apple-bar: #9aa8ba;
   --deal: #1f6feb;
   --sticker: #ffd23f;
@@ -143,7 +144,7 @@ a:focus-visible {
 .finder input[type="search"] {
   width: 100%;
   padding: 0.75rem 0.9rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control-border);
   border-radius: 10px;
   background: var(--card);
   color: var(--ink);
@@ -174,7 +175,7 @@ a:focus-visible {
 .cat-chip span {
   display: inline-block;
   padding: 0.35rem 0.75rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control-border);
   border-radius: 8px;
   background: var(--card);
   font-size: 0.9rem;
@@ -212,7 +213,7 @@ a:focus-visible {
 .finder select {
   margin-left: 0.4em;
   padding: 0.35rem 0.5rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control-border);
   border-radius: 8px;
   background: var(--card);
   color: var(--ink);
@@ -501,7 +502,7 @@ a:focus-visible {
   color: #fff;
 }
 .btn-ghost {
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control-border);
   color: var(--ink);
 }
 .btn-ref {
