@@ -6,5 +6,5 @@ window.APP_CONFIG = {
 };
 
 // NAINS AFFILIATE（旧バリューコマース）LinkSwitch のサイトID。
-// HTML 側で読み込む //aml.valuecommerce.com/vcdal.js がグローバル変数 vc_pid を参照する。
+// HTML 側で読み込む https://aml.valuecommerce.com/vcdal.js がグローバル変数 vc_pid を参照する。
 var vc_pid = "892783454";
