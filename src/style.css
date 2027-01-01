@@ -94,16 +94,22 @@ a:focus-visible {
 }
 .criteria h2 {
   margin: 0 0 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.45rem;
   font-family: var(--display);
   font-weight: 700;
   font-size: 1.05rem;
 }
 .criteria h2 > span {
-  margin-left: 0.4em;
   font-family: var(--body);
   font-weight: 500;
   font-size: 0.85rem;
   color: var(--muted);
+}
+.criteria [data-updated-at-wrap] {
+  white-space: nowrap;
 }
 .criteria ul {
   margin: 0;
