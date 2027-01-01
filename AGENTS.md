@@ -29,8 +29,12 @@ GitHub にある `deals.json` の価格は、古いことがある。価格の�
 3. `deals.json` に項目を足すときは、まず省略できる項目にする。公開中のデータにはまだ無いため。
 4. プルリクエストを出す。`main` へ直接プッシュしない。`main` に入ったものは、次の Muse の更新でも公開される。
 5. 仕様が変わったら `HANDOFF.md` を直す。日々の価格の記録は書かない。
-6. マージ後、最新の `main` から `npm run deploy` で公開する。公開中の価格データは自動で取り込まれる。
-7. 10:00〜11:30（日本時間）は、Muse の更新と重なるので公開しない。
+6. `main` へのマージで GitHub Actions の `deploy` ワークフロー（`.github/workflows/deploy.yml`）が自動実行され、公開中の価格データ取り込み・検証・ビルド・Cloudflare Workers への公開・公開後のアセット確認まで行う。同時実行は `production-deploy` の排他制御で直列化される。
+7. 10:00〜11:30（日本時間）は、Muse の更新と重なるため `scripts/check-deploy.mjs` が公開を自動で止める。この時間帯にマージした場合は、11:30 以降に GitHub Actions の `deploy` ワークフローを `workflow_dispatch` で手動再実行する。
+8. 手元で確認や代替公開を行う場合のコマンド:
+   - 公開前の検査（時間帯・`origin/main` 一致）: `node scripts/check-deploy.mjs`
+   - 公開後の確認（本番 HTML とハッシュ付き CSS/JS の HTTP 200）: `node scripts/verify-deploy.mjs`
+   - 手元からの代替公開（最新 `main` で実行）: `npm run deploy`
 
 ## 両方が守ること
 

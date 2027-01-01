@@ -13,7 +13,7 @@ index.html              上部の短い【PR】表記・ヒーロー（リード
 src/main.ts             deals.json → 掲載基準で絞る → 検索・絞り込みUI（finder）→ カード描画
 src/style.css           モバイル優先・基準18px
 public/data/deals.json  比較データ（Muse が毎朝更新。価格の正本は公開中のもの。ビルド時に dist へコピー）
-scripts/                データの検査（check-data）、公開前の検査（check-deploy）、公開中の価格の取り込み（sync-data）
+scripts/                データの検査（check-data）、公開前の検査（check-deploy）、公開中の価格の取り込み（sync-data）、公開後の確認（verify-deploy）
 public/config.js        AMAZON_ASSOCIATE_TAG="lovenfdiary-22"、var vc_pid="892783454"（LinkSwitch）
 public/404.html         404（config.js・vcdal.js・favicon も読む）
 public/favicon.svg      ファビコン原本（紺 #14213d 角丸地に黄 #ffd23f の値札＋%）。PNG はここから rsvg-convert で生成
@@ -60,7 +60,7 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 - LinkSwitch で Yahoo! リンクが未変換（app3 応答が空。vc_pid=892783454 でも同じ）→ 管理画面で Yahoo!ショッピング提携・サイト承認を確認。
 - 全 offer は 2026-12-27 確認済み。PRODIG（11インチ・512GB）はいずれも残り1個・購入ボタン有効。fs-mobile シルバー売り切れ・にこスマの保証表示矛盾（「1年」と「3ヶ月」の併存）は継続。
 - Back Market 512GB ホワイト B ¥121,690（12/21 時点の色選択欄の表示のみ・未確認）。iPad の Back Market/イオシスのバッテリー基準は問い合わせ等で確認できれば安心条件に入りうる。
-- デプロイ直後、カスタムドメインの `/` で Cloudflare キャッシュに旧 HTML（削除済み CSS を参照）が数十秒〜数分残ることがあった。デプロイ後は `curl https://apple-deals.lovenf.org/ | grep index-` で新しいアセット名になったかを確認。続くようなら Cloudflare のキャッシュ設定を見直す。
+- デプロイ直後、カスタムドメインの `/` で Cloudflare キャッシュに旧 HTML（削除済み CSS を参照）が数十秒〜数分残ることがあった。現在は `.github/workflows/deploy.yml` と `npm run deploy` の末尾で `node scripts/verify-deploy.mjs` を自動実行し、本番 HTML が `dist/index.html` の最新ハッシュ付き CSS/JS を参照しすべて HTTP 200 を返すまでリトライ確認している。手動確認も `node scripts/verify-deploy.mjs` で実行可能。リトライ上限を超えても旧 HTML が残る場合は Cloudflare のキャッシュ設定を見直す。
 - `appledeals.tokyo` との名称の紛らわしさ（レポート指摘）。OGP画像なし。価格の自動取得なし。
 
 ## 次にやること
@@ -78,14 +78,19 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 5. 掲載基準（15%/2万円）は表示側でも判定されるが、変換時にも落として JSON を軽く保つ。
 6. 差額上位と安心条件クリア判定が変わったものは目視で商品ページを確認 → `npm run deploy` → 本番で件数・カテゴリ件数を確認。
 
-## コマンド
+## コマンドと自動公開（CD）
+
+- `main` へのマージで `.github/workflows/deploy.yml`（GitHub Environment `production` の `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` を使用、`concurrency: production-deploy` で直列化）が自動実行される。
+- 日本時間 10:00〜11:30 の間は `scripts/check-deploy.mjs` が自動停止する。この時間帯にマージした場合は、11:30 以降に GitHub Actions の `deploy` ワークフローを `workflow_dispatch` で再実行する。
 
 ```
 npm install
-npm run dev      # http://localhost:5173
-npm run check    # deals.json の形式と値を検査
-npm run build    # tsc --noEmit + vite build（テストは無し。型チェックのみ）
-npm run deploy   # main と一致するか検査 → 公開中の価格を取り込み → check → build → wrangler deploy
+npm run dev                   # http://localhost:5173
+npm run check                 # deals.json の形式と値を検査
+npm run build                 # tsc --noEmit + vite build（テストは無し。型チェックのみ）
+node scripts/check-deploy.mjs # 公開前の検査（JST 10:00〜11:30 停止 + origin/main 一致）
+node scripts/verify-deploy.mjs # 公開後の確認（本番 HTML とハッシュ付き CSS/JS の HTTP 200）
+npm run deploy                # 手元からの代替公開（check-deploy → sync-data → check → build → wrangler deploy → verify-deploy）
 ```
 
 ## 調査メモ（2026-12-21）

@@ -8,10 +8,12 @@
     "check": "node scripts/check-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "node scripts/check-deploy.mjs && node scripts/sync-data.mjs && npm run check && npm run build && npx -y wrangler@latest deploy"
+    "verify-deploy": "node scripts/verify-deploy.mjs",
+    "deploy": "node scripts/check-deploy.mjs && node scripts/sync-data.mjs && npm run check && npm run build && wrangler deploy --config wrangler.jsonc && node scripts/verify-deploy.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "wrangler": "4.177.0"
   }
 }
