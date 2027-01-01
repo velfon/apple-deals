@@ -264,6 +264,8 @@ a:focus-visible {
   border-radius: 14px;
   padding: 1.4rem 1.2rem 1.2rem;
   box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(20, 33, 61, 0.35);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* 値札シール: このページの主役 */
@@ -515,6 +517,17 @@ a:focus-visible {
 .btn-renewed {
   border: 1.5px solid var(--ink);
   color: var(--ink);
+}
+.load-more {
+  width: 100%;
+  background: var(--card);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.load-more:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 3px;
 }
 
 /* 参考最安（短期保証・条件未達）: 主役と分けて正直に出す */

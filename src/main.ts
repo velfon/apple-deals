@@ -454,42 +454,116 @@ function renderControls(listed: Deal[], st: ViewState): string {
     </form>`;
 }
 
-function renderResults(listed: Deal[], st: ViewState): void {
-  const results = listed
+const PAGE_SIZE = 24;
+const SEARCH_DEBOUNCE_MS = 150;
+
+function filterAndSort(listed: Deal[], st: ViewState): Deal[] {
+  return listed
     .filter((d) => (st.cat === "all" || d.category === st.cat) && matchesQuery(d, st.q) && (!st.safeOnly || safeBestOf(d)))
     .sort((a, b) => compareDeals(a, b, st.sort));
-  const countEl = document.querySelector(".finder-count");
-  if (countEl) countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）`;
-  const list = document.getElementById("deal-list")!;
-  list.innerHTML = results.length
-    ? results.map(renderDeal).join("")
-    : `<div class="empty">
-        <p class="empty-head">条件に合う商品はありません。</p>
-        <p>このページには、掲載基準（Apple公式整備済より送料込みで15%以上または2万円以上安い）を満たし、同じモデル・容量で確認できた商品だけを載せています。お探しの機種は、まだ基準を満たす商品が見つかっていない可能性があります。</p>
-        <button type="button" class="btn btn-ghost" data-reset>条件をクリア</button>
-      </div>`;
 }
 
 function mountFinder(root: HTMLElement, listed: Deal[]): void {
   let st = readState();
+  let currentResults: Deal[] = [];
+  let renderedCount = 0;
+  let searchTimer: number | undefined;
+
   root.innerHTML = `${renderControls(listed, st)}<div id="deal-list" class="deal-list"></div>`;
   const form = root.querySelector<HTMLFormElement>(".finder")!;
-  const update = () => {
+  const list = root.querySelector<HTMLElement>("#deal-list")!;
+  const countEl = root.querySelector<HTMLElement>(".finder-count");
+
+  const clearSearchTimer = () => {
+    if (searchTimer !== undefined) {
+      window.clearTimeout(searchTimer);
+      searchTimer = undefined;
+    }
+  };
+
+  const syncLoadMore = () => {
+    const remaining = currentResults.length - renderedCount;
+    let btn = root.querySelector<HTMLButtonElement>("[data-load-more]");
+    if (remaining <= 0) {
+      btn?.remove();
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-ghost load-more";
+      btn.dataset.loadMore = "";
+      root.append(btn);
+    }
+    btn.textContent = `さらに表示（残り${remaining}件）`;
+  };
+
+  const renderNextBatch = () => {
+    const nextBatch = currentResults.slice(renderedCount, renderedCount + PAGE_SIZE);
+    if (!nextBatch.length) return;
+    list.insertAdjacentHTML("beforeend", nextBatch.map(renderDeal).join(""));
+    renderedCount += nextBatch.length;
+    syncLoadMore();
+  };
+
+  const renderResults = () => {
+    currentResults = filterAndSort(listed, st);
+    renderedCount = 0;
+    if (countEl) countEl.textContent = `${currentResults.length}件を表示（掲載中 ${listed.length}件）`;
+    if (!currentResults.length) {
+      list.innerHTML = `<div class="empty">
+        <p class="empty-head">条件に合う商品はありません。</p>
+        <p>このページには、掲載基準（Apple公式整備済より送料込みで15%以上または2万円以上安い）を満たし、同じモデル・容量で確認できた商品だけを載せています。お探しの機種は、まだ基準を満たす商品が見つかっていない可能性があります。</p>
+        <button type="button" class="btn btn-ghost" data-reset>条件をクリア</button>
+      </div>`;
+      syncLoadMore();
+      return;
+    }
+    const initialBatch = currentResults.slice(0, PAGE_SIZE);
+    list.innerHTML = initialBatch.map(renderDeal).join("");
+    renderedCount = initialBatch.length;
+    syncLoadMore();
+  };
+
+  const readFormState = (): ViewState => {
     const fd = new FormData(form);
-    st = {
+    return {
       q: String(fd.get("q") ?? "").trim(),
       cat: (fd.get("cat") as ViewState["cat"]) ?? "all",
       sort: (fd.get("sort") as SortKey) ?? "saving",
       safeOnly: fd.get("safe") === "on",
     };
-    writeState(st);
-    renderResults(listed, st);
   };
+
+  const update = () => {
+    clearSearchTimer();
+    st = readFormState();
+    writeState(st);
+    renderResults();
+  };
+
   form.addEventListener("submit", (e) => e.preventDefault());
-  form.addEventListener("input", update);
-  form.addEventListener("change", update);
+  form.addEventListener("input", (e) => {
+    if (!(e.target instanceof HTMLInputElement && e.target.name === "q")) return;
+    clearSearchTimer();
+    searchTimer = window.setTimeout(update, SEARCH_DEBOUNCE_MS);
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.name === "q") {
+      if (searchTimer === undefined && readFormState().q !== st.q) update();
+      return;
+    }
+    update();
+  });
   root.addEventListener("click", (e) => {
-    if (!(e.target as HTMLElement).closest("[data-reset]")) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+    if (target.closest("[data-load-more]")) {
+      renderNextBatch();
+      return;
+    }
+    if (!target.closest("[data-reset]")) return;
+    clearSearchTimer();
     form.reset();
     form.querySelector<HTMLInputElement>('input[name="q"]')!.value = "";
     form.querySelector<HTMLInputElement>('input[name="cat"][value="all"]')!.checked = true;
@@ -497,7 +571,7 @@ function mountFinder(root: HTMLElement, listed: Deal[]): void {
     form.querySelector<HTMLSelectElement>('select[name="sort"]')!.value = "saving";
     update();
   });
-  renderResults(listed, st);
+  renderResults();
 }
 
 async function main() {
