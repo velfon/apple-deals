@@ -257,6 +257,29 @@ a:focus-visible {
   color: #b42318;
   font-weight: 700;
 }
+.status-error-card {
+  padding: 1.2rem;
+  border: 1.5px dashed #c98a8a;
+  border-radius: 12px;
+  background: var(--card);
+}
+.status-error-card .status-error {
+  margin: 0 0 0.4rem;
+}
+.status-error-card p {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+}
+.status-error-card .btn {
+  display: inline-block;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--deal);
+  outline-offset: 3px;
+}
 
 .card {
   position: relative;
