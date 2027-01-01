@@ -15,7 +15,9 @@ src/style.css           モバイル優先・基準18px
 public/data/deals.json  比較データ（Muse が毎朝更新。価格の正本は公開中のもの。ビルド時に dist へコピー）
 scripts/                データの検査（check-data）、公開前の検査（check-deploy）、公開中の価格の取り込み（sync-data）
 public/config.js        AMAZON_ASSOCIATE_TAG="lovenfdiary-22"、var vc_pid="892783454"（LinkSwitch）
-public/404.html         404（config.js・vcdal.js・favicon も読む）
+public/_headers         Cloudflare Workers Static Assets 用のセキュリティヘッダー（CSP 等。ビルド時に dist/_headers へコピー）
+public/404.html         404（config.js・vcdal.js・favicon・404.css を読む）
+public/404.css          404 ページ用スタイル（インライン style 回避のため分離）
 public/favicon.svg      ファビコン原本（紺 #14213d 角丸地に黄 #ffd23f の値札＋%）。PNG はここから rsvg-convert で生成
 public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS が丸める）
 ```
