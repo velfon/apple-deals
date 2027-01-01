@@ -404,7 +404,7 @@ function readState(): ViewState {
   const cat = p.get("cat") ?? "all";
   const sort = p.get("sort") ?? "saving";
   return {
-    q: p.get("q") ?? "",
+    q: (p.get("q") ?? "").trim(),
     cat: CATEGORIES.some(([k]) => k === cat) ? (cat as ViewState["cat"]) : "all",
     sort: SORTS.some(([k]) => k === sort) ? (sort as SortKey) : "saving",
     safeOnly: p.get("safe") === "1",
@@ -476,12 +476,14 @@ function mountFinder(root: HTMLElement, listed: Deal[]): void {
   const form = root.querySelector<HTMLFormElement>(".finder")!;
   const update = () => {
     const fd = new FormData(form);
-    st = {
+    const next: ViewState = {
       q: String(fd.get("q") ?? "").trim(),
       cat: (fd.get("cat") as ViewState["cat"]) ?? "all",
       sort: (fd.get("sort") as SortKey) ?? "saving",
       safeOnly: fd.get("safe") === "on",
     };
+    if (next.q === st.q && next.cat === st.cat && next.sort === st.sort && next.safeOnly === st.safeOnly) return;
+    st = next;
     writeState(st);
     renderResults(listed, st);
   };
