@@ -56,7 +56,13 @@ const associateTag = (window.APP_CONFIG?.AMAZON_ASSOCIATE_TAG ?? "").trim();
 const yen = (n: number) => n.toLocaleString("ja-JP");
 
 const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ] ?? c,
+  );
 
 // http(s) 以外のURLはリンクにしない
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u.trim()) ? u.trim() : "");
@@ -84,14 +90,24 @@ function amazonProductUrl(raw: string): string {
   return url.toString();
 }
 
-function linkButton(href: string, label: string, kind: string, sponsored = false): string {
+function linkButton(
+  href: string,
+  label: string,
+  kind: string,
+  sponsored = false,
+): string {
   const rel = sponsored ? "sponsored noopener" : "noopener";
   return `<a class="btn btn-${kind}" href="${escapeHtml(href)}" target="_blank" rel="${rel}">${escapeHtml(label)}</a>`;
 }
 
-const offerTypeLabel: Record<OfferType, string> = { used: "中古", refurbished: "整備品", new: "未開封" };
+const offerTypeLabel: Record<OfferType, string> = {
+  used: "中古",
+  refurbished: "整備品",
+  new: "未開封",
+};
 
-const typeTag = (t: OfferType) => `<span class="tag tag-${t}">${offerTypeLabel[t] ?? ""}</span>`;
+const typeTag = (t: OfferType) =>
+  `<span class="tag tag-${t}">${offerTypeLabel[t] ?? ""}</span>`;
 
 // 公式と色が違うときだけ「色違い」を付ける
 function colorText(o: Offer, appleColor: string, showApple = false): string {
@@ -102,7 +118,8 @@ function colorText(o: Offer, appleColor: string, showApple = false): string {
   return `${escapeHtml(o.color)} <span class="tag tag-diff">色違い</span>${apple}`;
 }
 
-const sortedOffers = (d: Deal) => [...d.offers].sort((a, b) => a.totalJpy - b.totalJpy);
+const sortedOffers = (d: Deal) =>
+  [...d.offers].sort((a, b) => a.totalJpy - b.totalJpy);
 
 // 安心条件: 保証90日以上 ＋ バッテリー基準の明記。判定できないものは満たさない扱い（安全側）
 const SAFE_WARRANTY_DAYS = 90;
@@ -110,8 +127,10 @@ const SAFE_WARRANTY_DAYS = 90;
 function safetyIssues(o: Offer): string[] {
   const issues: string[] = [];
   if (typeof o.warrantyDays !== "number") issues.push("保証期間を確認できず");
-  else if (o.warrantyDays < SAFE_WARRANTY_DAYS) issues.push(`保証${o.warranty}`);
-  if (o.batteryStated !== true || !o.battery.trim()) issues.push("バッテリー基準の記載なし");
+  else if (o.warrantyDays < SAFE_WARRANTY_DAYS)
+    issues.push(`保証${o.warranty}`);
+  if (o.batteryStated !== true || !o.battery.trim())
+    issues.push("バッテリー基準の記載なし");
   return issues;
 }
 
@@ -130,16 +149,22 @@ function meetsListingCriteria(d: Deal): boolean {
   const cheapest = sortedOffers(d)[0];
   if (!cheapest || !(d.applePriceJpy > 0)) return false;
   const saving = d.applePriceJpy - cheapest.totalJpy;
-  return saving >= LISTING_MIN_SAVING_JPY || saving / d.applePriceJpy >= LISTING_MIN_RATE;
+  return (
+    saving >= LISTING_MIN_SAVING_JPY ||
+    saving / d.applePriceJpy >= LISTING_MIN_RATE
+  );
 }
 
 // affiliateUrl があればそちらへ（ASP経由なので rel="sponsored"）
 function offerLink(o: Offer): { href: string; sponsored: boolean } {
   const aff = safeUrl(o.affiliateUrl ?? "");
-  return aff ? { href: aff, sponsored: true } : { href: safeUrl(o.url), sponsored: false };
+  return aff
+    ? { href: aff, sponsored: true }
+    : { href: safeUrl(o.url), sponsored: false };
 }
 
-const relOf = (sponsored: boolean) => (sponsored ? "sponsored noopener" : "noopener");
+const relOf = (sponsored: boolean) =>
+  sponsored ? "sponsored noopener" : "noopener";
 
 function shopLink(o: Offer): string {
   const { href, sponsored } = offerLink(o);
@@ -151,7 +176,10 @@ function shopLink(o: Offer): string {
 const shortShop = (o: Offer) => o.shop.replace(/（[^）]*）$/, "");
 
 const safeTag = () => `<span class="tag tag-safe">安心条件クリア</span>`;
-const issueTags = (o: Offer) => safetyIssues(o).map((i) => `<span class="tag tag-issue">${escapeHtml(i)}</span>`).join(" ");
+const issueTags = (o: Offer) =>
+  safetyIssues(o)
+    .map((i) => `<span class="tag tag-issue">${escapeHtml(i)}</span>`)
+    .join(" ");
 
 function fact(label: string, value: string): string {
   return value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : "";
@@ -172,10 +200,17 @@ function offerDetails(o: Offer, appleColor: string): string {
 
 function gapText(o: Offer, base: Offer, baseLabel: string): string {
   const gap = o.totalJpy - base.totalJpy;
-  return gap >= 0 ? `${baseLabel}+${yen(gap)}円` : `${baseLabel}より${yen(-gap)}円安い`;
+  return gap >= 0
+    ? `${baseLabel}+${yen(gap)}円`
+    : `${baseLabel}より${yen(-gap)}円安い`;
 }
 
-function renderOtherOffer(o: Offer, base: Offer, baseLabel: string, appleColor: string): string {
+function renderOtherOffer(
+  o: Offer,
+  base: Offer,
+  baseLabel: string,
+  appleColor: string,
+): string {
   return `
       <li class="offer">
         <div class="offer-head">
@@ -206,13 +241,21 @@ function renderDeal(d: Deal): string {
   const hero = offers.find(isSafe); // 主役: 安心条件クリアの最安
   const cheapestUnsafe = offers.find((o) => !isSafe(o));
   const main = hero ?? offers[0]; // 主役が無いときは参考最安を出す
-  const showRefBox = Boolean(hero && cheapestUnsafe && cheapestUnsafe.totalJpy < hero.totalJpy);
-  const others = offers.filter((o) => o !== main && !(showRefBox && o === cheapestUnsafe));
+  const showRefBox = Boolean(
+    hero && cheapestUnsafe && cheapestUnsafe.totalJpy < hero.totalJpy,
+  );
+  const others = offers.filter(
+    (o) => o !== main && !(showRefBox && o === cheapestUnsafe),
+  );
   const baseLabel = hero ? "安心条件クリア最安" : "参考最安";
 
   const diff = d.applePriceJpy - main.totalJpy;
-  const pct = d.applePriceJpy > 0 ? Math.round((diff / d.applePriceJpy) * 100) : 0;
-  const ratio = d.applePriceJpy > 0 ? Math.min(100, (main.totalJpy / d.applePriceJpy) * 100) : 100;
+  const pct =
+    d.applePriceJpy > 0 ? Math.round((diff / d.applePriceJpy) * 100) : 0;
+  const ratio =
+    d.applePriceJpy > 0
+      ? Math.min(100, (main.totalJpy / d.applePriceJpy) * 100)
+      : 100;
 
   const appleUrl = safeUrl(d.appleUrl);
   const mainLink = offerLink(main);
@@ -220,10 +263,22 @@ function renderDeal(d: Deal): string {
   const buttons = [
     // 「（Yahoo!ショッピング）」など販売場所の補足はボタンでは省く
     mainLink.href
-      ? linkButton(mainLink.href, hero ? `${shortShop(main)}で見る` : `${shortShop(main)}で見る（参考）`, hero ? "primary" : "ref", mainLink.sponsored)
+      ? linkButton(
+          mainLink.href,
+          hero
+            ? `${shortShop(main)}で見る`
+            : `${shortShop(main)}で見る（参考）`,
+          hero ? "primary" : "ref",
+          mainLink.sponsored,
+        )
       : "",
     appleUrl ? linkButton(appleUrl, "Apple公式で見る", "ghost") : "",
-    linkButton(amazonSearchUrl(d.title), "Amazonで探す", "amazon", Boolean(associateTag)),
+    linkButton(
+      amazonSearchUrl(d.title),
+      "Amazonで探す",
+      "amazon",
+      Boolean(associateTag),
+    ),
   ].join("");
 
   const sticker = !hero
@@ -300,8 +355,18 @@ function renderDeal(d: Deal): string {
       </ul>${d.amazonNote ? `\n      <p class="renewed-note">${escapeHtml(d.amazonNote)}。</p>` : ""}
       ${
         renewedUrl
-          ? linkButton(renewedUrl, "Amazon整備済み品を見る", "renewed", Boolean(associateTag))
-          : linkButton(amazonSearchUrl(`${d.title} 整備済み品`), "Amazon整備済み品で探す", "renewed", Boolean(associateTag))
+          ? linkButton(
+              renewedUrl,
+              "Amazon整備済み品を見る",
+              "renewed",
+              Boolean(associateTag),
+            )
+          : linkButton(
+              amazonSearchUrl(`${d.title} 整備済み品`),
+              "Amazon整備済み品で探す",
+              "renewed",
+              Boolean(associateTag),
+            )
       }
     </aside>
   </article>`;
@@ -328,16 +393,26 @@ function appendAdNetworks(deals: Deal[]): void {
 // Amazonの必須文言はタグ設定時のみ。HTMLでは常時表示にしてあり、タグが空のときだけ隠す
 function applyAssociateStatement(): void {
   if (associateTag) return;
-  document.querySelectorAll<HTMLElement>("[data-associate-statement], [data-network='Amazonアソシエイト']").forEach((el) => (el.hidden = true));
+  document
+    .querySelectorAll<HTMLElement>(
+      "[data-associate-statement], [data-network='Amazonアソシエイト']",
+    )
+    .forEach((el) => {
+      el.hidden = true;
+    });
 }
 
 // 上部の「広告について」リンクで、下部の詳細を開いた状態にする
 function bindAdDisclosureLink(): void {
   const open = () => {
-    const details = document.querySelector<HTMLDetailsElement>("#ad-disclosure details");
+    const details = document.querySelector<HTMLDetailsElement>(
+      "#ad-disclosure details",
+    );
     if (details) details.open = true;
   };
-  document.getElementById("ad-disclosure-link")?.addEventListener("click", open);
+  document
+    .getElementById("ad-disclosure-link")
+    ?.addEventListener("click", open);
   if (location.hash === "#ad-disclosure") open();
 }
 
@@ -361,20 +436,41 @@ const SORTS: [SortKey, string][] = [
   ["price-desc", "価格が高い順"],
 ];
 
-type ViewState = { q: string; cat: Category | "all"; sort: SortKey; safeOnly: boolean };
+type ViewState = {
+  q: string;
+  cat: Category | "all";
+  sort: SortKey;
+  safeOnly: boolean;
+};
 
 // 全角/半角・大文字小文字・空白の違いを吸収して比較する
-const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const normalize = (s: string) =>
+  s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
 function searchText(d: Deal): string {
   const cat = CATEGORIES.find(([k]) => k === d.category)?.[1] ?? "";
   return normalize(
-    [d.title, d.model, d.chip, d.memory, d.storage, d.connectivity, d.appleModelNumber ?? "", cat, ...(d.keywords ?? [])].join(" "),
+    [
+      d.title,
+      d.model,
+      d.chip,
+      d.memory,
+      d.storage,
+      d.connectivity,
+      d.appleModelNumber ?? "",
+      cat,
+      ...(d.keywords ?? []),
+    ].join(" "),
   );
 }
 
 function matchesQuery(d: Deal, q: string): boolean {
-  const tokens = q.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean).map(normalize);
+  const tokens = q
+    .normalize("NFKC")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(normalize);
   if (!tokens.length) return true;
   const text = searchText(d);
   return tokens.every((t) => text.includes(t));
@@ -405,7 +501,9 @@ function readState(): ViewState {
   const sort = p.get("sort") ?? "saving";
   return {
     q: p.get("q") ?? "",
-    cat: CATEGORIES.some(([k]) => k === cat) ? (cat as ViewState["cat"]) : "all",
+    cat: CATEGORIES.some(([k]) => k === cat)
+      ? (cat as ViewState["cat"])
+      : "all",
     sort: SORTS.some(([k]) => k === sort) ? (sort as SortKey) : "saving",
     safeOnly: p.get("safe") === "1",
   };
@@ -419,11 +517,16 @@ function writeState(st: ViewState): void {
   if (st.sort !== "saving") p.set("sort", st.sort);
   if (st.safeOnly) p.set("safe", "1");
   const qs = p.toString();
-  history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+  history.replaceState(
+    null,
+    "",
+    `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`,
+  );
 }
 
 function renderControls(listed: Deal[], st: ViewState): string {
-  const count = (k: Category | "all") => (k === "all" ? listed.length : listed.filter((d) => d.category === k).length);
+  const count = (k: Category | "all") =>
+    k === "all" ? listed.length : listed.filter((d) => d.category === k).length;
   const cats = CATEGORIES.map(([k, label]) => {
     const n = count(k);
     return `<label class="cat-chip${n === 0 ? " is-empty" : ""}">
@@ -431,7 +534,10 @@ function renderControls(listed: Deal[], st: ViewState): string {
           <span>${label}<small>${n}</small></span>
         </label>`;
   }).join("");
-  const sorts = SORTS.map(([k, label]) => `<option value="${k}"${st.sort === k ? " selected" : ""}>${label}</option>`).join("");
+  const sorts = SORTS.map(
+    ([k, label]) =>
+      `<option value="${k}"${st.sort === k ? " selected" : ""}>${label}</option>`,
+  ).join("");
   return `
     <form class="finder" role="search" aria-label="商品を探す">
       <label class="finder-search">
@@ -456,11 +562,18 @@ function renderControls(listed: Deal[], st: ViewState): string {
 
 function renderResults(listed: Deal[], st: ViewState): void {
   const results = listed
-    .filter((d) => (st.cat === "all" || d.category === st.cat) && matchesQuery(d, st.q) && (!st.safeOnly || safeBestOf(d)))
+    .filter(
+      (d) =>
+        (st.cat === "all" || d.category === st.cat) &&
+        matchesQuery(d, st.q) &&
+        (!st.safeOnly || safeBestOf(d)),
+    )
     .sort((a, b) => compareDeals(a, b, st.sort));
   const countEl = document.querySelector(".finder-count");
-  if (countEl) countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）`;
-  const list = document.getElementById("deal-list")!;
+  if (countEl)
+    countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）`;
+  const list = document.getElementById("deal-list");
+  if (!list) return;
   list.innerHTML = results.length
     ? results.map(renderDeal).join("")
     : `<div class="empty">
@@ -473,7 +586,8 @@ function renderResults(listed: Deal[], st: ViewState): void {
 function mountFinder(root: HTMLElement, listed: Deal[]): void {
   let st = readState();
   root.innerHTML = `${renderControls(listed, st)}<div id="deal-list" class="deal-list"></div>`;
-  const form = root.querySelector<HTMLFormElement>(".finder")!;
+  const form = root.querySelector<HTMLFormElement>(".finder");
+  if (!form) return;
   const update = () => {
     const fd = new FormData(form);
     st = {
@@ -491,10 +605,19 @@ function mountFinder(root: HTMLElement, listed: Deal[]): void {
   root.addEventListener("click", (e) => {
     if (!(e.target as HTMLElement).closest("[data-reset]")) return;
     form.reset();
-    form.querySelector<HTMLInputElement>('input[name="q"]')!.value = "";
-    form.querySelector<HTMLInputElement>('input[name="cat"][value="all"]')!.checked = true;
-    form.querySelector<HTMLInputElement>('input[name="safe"]')!.checked = false;
-    form.querySelector<HTMLSelectElement>('select[name="sort"]')!.value = "saving";
+    const qInput = form.querySelector<HTMLInputElement>('input[name="q"]');
+    if (qInput) qInput.value = "";
+    const allCat = form.querySelector<HTMLInputElement>(
+      'input[name="cat"][value="all"]',
+    );
+    if (allCat) allCat.checked = true;
+    const safeInput =
+      form.querySelector<HTMLInputElement>('input[name="safe"]');
+    if (safeInput) safeInput.checked = false;
+    const sortSelect = form.querySelector<HTMLSelectElement>(
+      'select[name="sort"]',
+    );
+    if (sortSelect) sortSelect.value = "saving";
     update();
   });
   renderResults(listed, st);
@@ -504,15 +627,20 @@ async function main() {
   applyAssociateStatement();
   bindAdDisclosureLink();
 
-  const root = document.getElementById("deals")!;
+  const root = document.getElementById("deals");
+  if (!root) return;
   try {
     const res = await fetch("/data/deals.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as DealsFile;
     // オファーがあり、掲載基準を満たすものだけを掲載（データに入れただけでは基準外は出さない）
-    const listed = data.deals.filter((d) => d.offers?.length && meetsListingCriteria(d));
+    const listed = data.deals.filter(
+      (d) => d.offers?.length && meetsListingCriteria(d),
+    );
     appendAdNetworks(listed);
-    document.querySelectorAll("[data-listed-count]").forEach((el) => (el.textContent = String(listed.length)));
+    document.querySelectorAll("[data-listed-count]").forEach((el) => {
+      el.textContent = String(listed.length);
+    });
     if (!listed.length) {
       root.innerHTML = `<p class="status">現在、掲載基準を満たす商品はありません。</p>`;
       return;

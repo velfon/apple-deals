@@ -83,6 +83,8 @@ public/favicon-32x32.png, public/apple-touch-icon.png（180、角丸なし＝iOS
 ```
 npm install
 npm run dev      # http://localhost:5173
+npm run lint     # Biome で lint / format を検査（CI と同じ検査）
+npm run format   # Biome でフォーマットを自動整形
 npm run check    # deals.json の形式と値を検査
 npm run build    # tsc --noEmit + vite build（テストは無し。型チェックのみ）
 npm run deploy   # main と一致するか検査 → 公開中の価格を取り込み → check → build → wrangler deploy
