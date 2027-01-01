@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14213d"/>
+      <stop offset="100%" stop-color="#1b2d52"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+  <!-- Top brand accent bar (sticker color) -->
+  <rect width="1200" height="14" fill="#ffd23f"/>
+
+  <!-- Subtle decorative comparison bars behind right card -->
+  <g opacity="0.12">
+    <rect x="780" y="90" width="340" height="18" rx="9" fill="#9aa8ba"/>
+    <rect x="780" y="122" width="230" height="18" rx="9" fill="#ffd23f"/>
+    <rect x="780" y="492" width="340" height="18" rx="9" fill="#9aa8ba"/>
+    <rect x="780" y="524" width="250" height="18" rx="9" fill="#1f6feb"/>
+  </g>
+
+  <!-- Left Content Area -->
+  <!-- Eyebrow badge -->
+  <rect x="84" y="88" width="356" height="48" rx="8" fill="#ffd23f"/>
+  <text x="262" y="121" text-anchor="middle" fill="#14213d" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" font-size="24" font-weight="700" letter-spacing="1">Apple整備済製品 vs 他店最安</text>
+
+  <!-- Main Headline -->
+  <text x="84" y="232" fill="#ffffff" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" font-size="68" font-weight="700">公式の整備済より、</text>
+  <text x="84" y="324" fill="#ffd23f" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" font-size="74" font-weight="700">いくら安い？</text>
+
+  <!-- Criteria highlight box (matches .criteria left border in style.css) -->
+  <rect x="84" y="376" width="6" height="92" rx="3" fill="#ffd23f"/>
+  <text x="108" y="414" fill="#e9eef4" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" font-size="27" font-weight="700">保証90日以上 ＋ バッテリー基準明記</text>
+  <text x="108" y="456" fill="#cfd8e3" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif" font-size="23" font-weight="400">送料込みで15%以上または2万円以上安い他店最安を比較</text>
+
+  <!-- Footer domain -->
+  <text x="84" y="556" fill="#9aa8ba" font-family="'Noto Sans CJK JP', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="24" font-weight="700" letter-spacing="1">apple-deals.lovenf.org</text>
+
+  <!-- Right Brand Emblem (reusing public/favicon.svg price-tag + % motif) -->
+  <g transform="translate(808, 173)">
+    <rect width="308" height="284" rx="36" fill="#14213d" stroke="#2d4373" stroke-width="4"/>
+    <g transform="translate(154, 142) scale(3.85) translate(-32, -32)">
+      <g transform="rotate(135 32 32)">
+        <path d="M6 32 L18 19 H52 a5 5 0 0 1 5 5 V40 a5 5 0 0 1 -5 5 H18 Z" fill="#ffd23f"/>
+        <circle cx="15.5" cy="32" r="2.4" fill="#14213d"/>
+      </g>
+      <g fill="#14213d">
+        <circle cx="22.5" cy="30.5" r="4"/>
+        <circle cx="33.5" cy="41.5" r="4"/>
+      </g>
+      <path d="M20 44 L36 28" stroke="#14213d" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
