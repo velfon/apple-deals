@@ -500,11 +500,18 @@ function mountFinder(root: HTMLElement, listed: Deal[]): void {
   renderResults(listed, st);
 }
 
-async function main() {
-  applyAssociateStatement();
-  bindAdDisclosureLink();
+function setListedCount(value: string): void {
+  document.querySelectorAll("[data-listed-count]").forEach((el) => {
+    el.textContent = value;
+  });
+}
 
-  const root = document.getElementById("deals")!;
+let loadingDeals = false;
+
+async function loadDeals(root: HTMLElement): Promise<void> {
+  if (loadingDeals) return;
+  loadingDeals = true;
+  root.innerHTML = `<p class="status">読み込み中…</p>`;
   try {
     const res = await fetch("/data/deals.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -512,7 +519,7 @@ async function main() {
     // オファーがあり、掲載基準を満たすものだけを掲載（データに入れただけでは基準外は出さない）
     const listed = data.deals.filter((d) => d.offers?.length && meetsListingCriteria(d));
     appendAdNetworks(listed);
-    document.querySelectorAll("[data-listed-count]").forEach((el) => (el.textContent = String(listed.length)));
+    setListedCount(String(listed.length));
     if (!listed.length) {
       root.innerHTML = `<p class="status">現在、掲載基準を満たす商品はありません。</p>`;
       return;
@@ -520,8 +527,31 @@ async function main() {
     mountFinder(root, listed);
   } catch (e) {
     console.error(e);
-    root.innerHTML = `<p class="status status-error">価格データを読み込めませんでした。ページを再読み込みしてください。</p>`;
+    setListedCount("-");
+    root.innerHTML = `<div class="status-error-card" role="alert">
+      <p class="status-error">価格データを読み込めませんでした。</p>
+      <p>通信状況をご確認のうえ、もう一度お試しください。</p>
+      <button type="button" class="btn btn-ghost" data-retry>再読み込み</button>
+    </div>`;
+    root.querySelector<HTMLButtonElement>("[data-retry]")?.addEventListener(
+      "click",
+      () => {
+        void loadDeals(root);
+      },
+      { once: true },
+    );
+  } finally {
+    loadingDeals = false;
   }
+}
+
+function main() {
+  applyAssociateStatement();
+  bindAdDisclosureLink();
+
+  const root = document.getElementById("deals");
+  if (!root) return;
+  void loadDeals(root);
 }
 
 main();
