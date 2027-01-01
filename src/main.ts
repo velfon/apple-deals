@@ -352,6 +352,13 @@ const CATEGORIES: [Category | "all", string][] = [
   ["other", "その他"],
 ];
 
+const OFFER_TYPES: [OfferType | "all", string][] = [
+  ["all", "すべて"],
+  ["used", offerTypeLabel.used],
+  ["refurbished", offerTypeLabel.refurbished],
+  ["new", offerTypeLabel.new],
+];
+
 type SortKey = "saving" | "rate" | "price-asc" | "price-desc";
 
 const SORTS: [SortKey, string][] = [
@@ -361,15 +368,26 @@ const SORTS: [SortKey, string][] = [
   ["price-desc", "価格が高い順"],
 ];
 
-type ViewState = { q: string; cat: Category | "all"; sort: SortKey; safeOnly: boolean };
+type ViewState = { q: string; cat: Category | "all"; type: OfferType | "all"; shop: string; sort: SortKey; safeOnly: boolean };
 
 // 全角/半角・大文字小文字・空白の違いを吸収して比較する
 const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
+function availableShops(listed: Deal[]): string[] {
+  const names = new Set<string>();
+  for (const d of listed)
+    for (const o of d.offers) {
+      const name = shortShop(o).trim();
+      if (name) names.add(name);
+    }
+  return [...names].sort((a, b) => a.localeCompare(b, "ja"));
+}
+
 function searchText(d: Deal): string {
   const cat = CATEGORIES.find(([k]) => k === d.category)?.[1] ?? "";
+  const offers = d.offers.flatMap((o) => [o.shop, shortShop(o), offerTypeLabel[o.type] ?? "", o.type, o.condition, o.warranty]);
   return normalize(
-    [d.title, d.model, d.chip, d.memory, d.storage, d.connectivity, d.appleModelNumber ?? "", cat, ...(d.keywords ?? [])].join(" "),
+    [d.title, d.model, d.chip, d.memory, d.storage, d.connectivity, d.appleModelNumber ?? "", cat, ...(d.keywords ?? []), ...offers].join(" "),
   );
 }
 
@@ -378,6 +396,11 @@ function matchesQuery(d: Deal, q: string): boolean {
   if (!tokens.length) return true;
   const text = searchText(d);
   return tokens.every((t) => text.includes(t));
+}
+
+function matchesOfferFilters(d: Deal, type: ViewState["type"], shop: string): boolean {
+  if (type === "all" && shop === "all") return true;
+  return d.offers.some((o) => (type === "all" || o.type === type) && (shop === "all" || shortShop(o).trim() === shop));
 }
 
 function compareDeals(a: Deal, b: Deal, sort: SortKey): number {
@@ -399,13 +422,17 @@ function compareDeals(a: Deal, b: Deal, sort: SortKey): number {
   }
 }
 
-function readState(): ViewState {
+function readState(shops: string[]): ViewState {
   const p = new URLSearchParams(location.search);
   const cat = p.get("cat") ?? "all";
+  const type = p.get("type") ?? "all";
+  const shop = p.get("shop") ?? "all";
   const sort = p.get("sort") ?? "saving";
   return {
     q: p.get("q") ?? "",
     cat: CATEGORIES.some(([k]) => k === cat) ? (cat as ViewState["cat"]) : "all",
+    type: OFFER_TYPES.some(([k]) => k === type) ? (type as ViewState["type"]) : "all",
+    shop: shops.includes(shop) ? shop : "all",
     sort: SORTS.some(([k]) => k === sort) ? (sort as SortKey) : "saving",
     safeOnly: p.get("safe") === "1",
   };
@@ -416,13 +443,15 @@ function writeState(st: ViewState): void {
   const p = new URLSearchParams();
   if (st.q) p.set("q", st.q);
   if (st.cat !== "all") p.set("cat", st.cat);
+  if (st.type !== "all") p.set("type", st.type);
+  if (st.shop !== "all") p.set("shop", st.shop);
   if (st.sort !== "saving") p.set("sort", st.sort);
   if (st.safeOnly) p.set("safe", "1");
   const qs = p.toString();
   history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
 }
 
-function renderControls(listed: Deal[], st: ViewState): string {
+function renderControls(listed: Deal[], shops: string[], st: ViewState): string {
   const count = (k: Category | "all") => (k === "all" ? listed.length : listed.filter((d) => d.category === k).length);
   const cats = CATEGORIES.map(([k, label]) => {
     const n = count(k);
@@ -431,18 +460,29 @@ function renderControls(listed: Deal[], st: ViewState): string {
           <span>${label}<small>${n}</small></span>
         </label>`;
   }).join("");
+  const types = OFFER_TYPES.map(([k, label]) => `<option value="${k}"${st.type === k ? " selected" : ""}>${label}</option>`).join("");
+  const shopOptions = [
+    `<option value="all"${st.shop === "all" ? " selected" : ""}>すべて</option>`,
+    ...shops.map((s) => `<option value="${escapeHtml(s)}"${st.shop === s ? " selected" : ""}>${escapeHtml(s)}</option>`),
+  ].join("");
   const sorts = SORTS.map(([k, label]) => `<option value="${k}"${st.sort === k ? " selected" : ""}>${label}</option>`).join("");
   return `
     <form class="finder" role="search" aria-label="商品を探す">
       <label class="finder-search">
         <span class="visually-hidden">キーワード</span>
-        <input type="search" name="q" value="${escapeHtml(st.q)}" placeholder="例: M2 256GB / iPhone 1TB" autocomplete="off" enterkeyhint="search" />
+        <input type="search" name="q" value="${escapeHtml(st.q)}" placeholder="例: M2 256GB / PRODIG / 整備品" autocomplete="off" enterkeyhint="search" />
       </label>
       <fieldset class="finder-cats">
         <legend class="visually-hidden">カテゴリ</legend>
         ${cats}
       </fieldset>
       <div class="finder-row">
+        <label class="finder-type">種別
+          <select name="type">${types}</select>
+        </label>
+        <label class="finder-shop">ショップ
+          <select name="shop">${shopOptions}</select>
+        </label>
         <label class="finder-sort">並び替え
           <select name="sort">${sorts}</select>
         </label>
@@ -456,7 +496,13 @@ function renderControls(listed: Deal[], st: ViewState): string {
 
 function renderResults(listed: Deal[], st: ViewState): void {
   const results = listed
-    .filter((d) => (st.cat === "all" || d.category === st.cat) && matchesQuery(d, st.q) && (!st.safeOnly || safeBestOf(d)))
+    .filter(
+      (d) =>
+        (st.cat === "all" || d.category === st.cat) &&
+        matchesQuery(d, st.q) &&
+        (!st.safeOnly || safeBestOf(d)) &&
+        matchesOfferFilters(d, st.type, st.shop),
+    )
     .sort((a, b) => compareDeals(a, b, st.sort));
   const countEl = document.querySelector(".finder-count");
   if (countEl) countEl.textContent = `${results.length}件を表示（掲載中 ${listed.length}件）`;
@@ -471,17 +517,31 @@ function renderResults(listed: Deal[], st: ViewState): void {
 }
 
 function mountFinder(root: HTMLElement, listed: Deal[]): void {
-  let st = readState();
-  root.innerHTML = `${renderControls(listed, st)}<div id="deal-list" class="deal-list"></div>`;
+  const shops = availableShops(listed);
+  let st = readState(shops);
+  root.innerHTML = `${renderControls(listed, shops, st)}<div id="deal-list" class="deal-list"></div>`;
   const form = root.querySelector<HTMLFormElement>(".finder")!;
   const update = () => {
     const fd = new FormData(form);
-    st = {
+    const next: ViewState = {
       q: String(fd.get("q") ?? "").trim(),
       cat: (fd.get("cat") as ViewState["cat"]) ?? "all",
+      type: (fd.get("type") as ViewState["type"]) ?? "all",
+      shop: String(fd.get("shop") ?? "all"),
       sort: (fd.get("sort") as SortKey) ?? "saving",
       safeOnly: fd.get("safe") === "on",
     };
+    if (
+      next.q === st.q &&
+      next.cat === st.cat &&
+      next.type === st.type &&
+      next.shop === st.shop &&
+      next.sort === st.sort &&
+      next.safeOnly === st.safeOnly
+    ) {
+      return;
+    }
+    st = next;
     writeState(st);
     renderResults(listed, st);
   };
@@ -493,6 +553,8 @@ function mountFinder(root: HTMLElement, listed: Deal[]): void {
     form.reset();
     form.querySelector<HTMLInputElement>('input[name="q"]')!.value = "";
     form.querySelector<HTMLInputElement>('input[name="cat"][value="all"]')!.checked = true;
+    form.querySelector<HTMLSelectElement>('select[name="type"]')!.value = "all";
+    form.querySelector<HTMLSelectElement>('select[name="shop"]')!.value = "all";
     form.querySelector<HTMLInputElement>('input[name="safe"]')!.checked = false;
     form.querySelector<HTMLSelectElement>('select[name="sort"]')!.value = "saving";
     update();
