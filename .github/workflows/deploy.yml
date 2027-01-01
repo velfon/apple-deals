@@ -1,0 +1,44 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://apple-deals.lovenf.org/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Run pre-deploy checks (JST blackout window and main parity)
+        run: node scripts/check-deploy.mjs
+      - name: Install dependencies
+        run: npm ci
+      - name: Sync live deals data
+        run: node scripts/sync-data.mjs
+      - name: Validate deals data
+        run: npm run check
+      - name: Type-check and build
+        run: npm run build
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy --config wrangler.jsonc
+      - name: Verify live deployment assets
+        run: node scripts/verify-deploy.mjs
