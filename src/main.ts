@@ -254,14 +254,14 @@ function renderDeal(d: Deal): string {
         <dt>Apple整備済${d.appleCheckedAt ? `<span class="sub">${formatDate(d.appleCheckedAt)}確認</span>` : ""}</dt>
         <dd>
           <span class="amount">${yen(d.applePriceJpy)}<small>円</small></span>
-          <span class="bar" aria-hidden="true"><span style="width:100%"></span></span>
+          <span class="bar" aria-hidden="true"><span data-width="100"></span></span>
         </dd>
       </div>
       <div class="price-row ${hero ? "price-row-retailer" : "price-row-ref"}">
         <dt>${escapeHtml(main.shop)}<span class="sub">${hero ? "安心条件クリア最安・送料込み" : "参考最安・条件未達・送料込み"}</span></dt>
         <dd>
           <span class="amount">${yen(main.totalJpy)}<small>円</small></span>
-          <span class="bar" aria-hidden="true"><span style="width:${ratio.toFixed(1)}%"></span></span>
+          <span class="bar" aria-hidden="true"><span data-width="${ratio.toFixed(1)}"></span></span>
         </dd>
       </div>
     </dl>
@@ -468,6 +468,9 @@ function renderResults(listed: Deal[], st: ViewState): void {
         <p>このページには、掲載基準（Apple公式整備済より送料込みで15%以上または2万円以上安い）を満たし、同じモデル・容量で確認できた商品だけを載せています。お探しの機種は、まだ基準を満たす商品が見つかっていない可能性があります。</p>
         <button type="button" class="btn btn-ghost" data-reset>条件をクリア</button>
       </div>`;
+  list.querySelectorAll<HTMLElement>(".bar > span[data-width]").forEach((el) => {
+    el.style.width = `${el.dataset.width}%`;
+  });
 }
 
 function mountFinder(root: HTMLElement, listed: Deal[]): void {
