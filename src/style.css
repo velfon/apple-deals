@@ -8,8 +8,12 @@
   --deal: #1f6feb;
   --sticker: #ffd23f;
   --sticker-ink: #1a1400;
-  --display: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  --body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --display:
+    "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", sans-serif;
+  --body:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic",
+    system-ui, sans-serif;
 }
 
 *,
@@ -263,7 +267,9 @@ a:focus-visible {
   background: var(--card);
   border-radius: 14px;
   padding: 1.4rem 1.2rem 1.2rem;
-  box-shadow: 0 1px 0 var(--line), 0 8px 24px -16px rgba(20, 33, 61, 0.35);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 8px 24px -16px rgba(20, 33, 61, 0.35);
 }
 
 /* 値札シール: このページの主役 */
@@ -393,7 +399,11 @@ a:focus-visible {
 }
 /* 公式との差（削れた分）をシール色で見せる */
 .price-row-retailer .bar {
-  background: repeating-linear-gradient(-45deg, rgba(255, 210, 63, 0.55) 0 6px, rgba(255, 210, 63, 0.2) 6px 12px);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 210, 63, 0.55) 0 6px,
+    rgba(255, 210, 63, 0.2) 6px 12px
+  );
 }
 .price-row-retailer .bar > span {
   background: var(--deal);
@@ -409,7 +419,11 @@ a:focus-visible {
   color: var(--muted);
 }
 .price-row-ref .bar {
-  background: repeating-linear-gradient(-45deg, rgba(86, 100, 122, 0.25) 0 6px, rgba(86, 100, 122, 0.08) 6px 12px);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(86, 100, 122, 0.25) 0 6px,
+    rgba(86, 100, 122, 0.08) 6px 12px
+  );
 }
 .price-row-ref .bar > span {
   background: var(--muted);

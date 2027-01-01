@@ -1,0 +1,8 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      run: npx biome check --no-errors-on-unmatched --error-on-warnings {staged_files}
+    check-data:
+      glob: "public/data/deals.json"
+      run: npm run check
